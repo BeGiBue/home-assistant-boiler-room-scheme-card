@@ -8,7 +8,7 @@
 
 ## English
 
-Home Assistant card (`custom:heizungsanlage-card`) that shows a gas or oil heating system as an animated diagram: boiler, hot water tank, pumps, radiator, gas and water meters and water softener, with live values and history. The defaults fit a Viessmann system with the ViCare integration (Vitocrossal 300 & Vitocell 100-V); everything can be changed in the visual editor.
+Home Assistant card (`custom:heizungsanlage-card`) that shows a gas or oil heating system as an animated diagram with live values and history. It shows the boiler, hot water tank, pumps, radiator, gas and water meters and water softener. The defaults fit a Viessmann system with the ViCare integration (Vitocrossal 300 & Vitocell 100-V). Everything can be changed in the visual editor.
 
 <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-boiler-room-scheme-card/main/screenshots/boiler-heating-350-closed-light.png?v=2" width="350" alt="Heating mode, 350 px, details closed"> <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-boiler-room-scheme-card/main/screenshots/boiler-heating-350-diagrams-light.png?v=2" width="350" alt="Heating mode, 350 px, charts open">
 
@@ -17,20 +17,20 @@ Home Assistant card (`custom:heizungsanlage-card`) that shows a gas or oil heati
 ### Features
 
 - Animated pipes and spinning pumps while the pump or water flow is active
-- Burner flame sized by modulation, with a 24-hour chart of modulation and boiler temperature
-- Hot water tank: the fill level in the tank window shows the tank temperature, not a water level; plus a 24-hour temperature history with setpoint and limits
-- Gas and water from the Energy dashboard; units converted (m³, l/h)
+- Burner flame sized by modulation with a 24-hour chart of modulation and boiler temperature
+- Hot water tank: the fill level in the tank window shows the tank temperature, not a water level. A 24-hour temperature history shows setpoint and limits
+- Gas and water from the Energy dashboard. Units are converted (m³, l/h)
 - Water softener: last regeneration, salt level and estimated regenerations left, e.g. from [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor)
-- Compact view for phones and small portrait displays; tap any value for the entity dialog
+- Compact view for phones and small portrait displays. Tap any value for the entity dialog
 
-The card is shown in German when Home Assistant is set to German, and in English otherwise.
+The card uses German when Home Assistant is set to German and English otherwise.
 
 ### Requirements
 
-- A set-up device integration with matching entities; the card does not include a ViCare, meter or softener integration.
-- For automatic gas and water values, matching sources in the Energy dashboard, or configured meter entities.
+- A set-up device integration with matching entities. The card does not include a ViCare, meter or softener integration.
+- For automatic gas and water values: matching sources in the Energy dashboard or configured meter entities.
 - The entities must be recorded in history for the 24-hour charts.
-- The card only displays states and opens the entity dialog; it does not call heating services itself and does not replace system monitoring.
+- The card only displays states and opens the entity dialog. It does not call heating services itself and does not replace system monitoring.
 
 ### Which entity drives what?
 
@@ -45,13 +45,13 @@ The card is shown in German when Home Assistant is set to German, and in English
 | Cold water pipes, drops at the tap | `water_flow` > 0 |
 | Fill level in the tank window (shows temperature, not water level) | `tank_temp`, scaled between the `tank_range` limits (default 20–65 °C) |
 
-Independent community project, not affiliated with Viessmann or Home Assistant. Brand and product names belong to their respective owners. License: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card/blob/main/LICENSE).
+Independent community project with no affiliation to Viessmann or Home Assistant. Brand and product names belong to their respective owners. License: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card/blob/main/LICENSE).
 
 ## Deutsch
 
 [English](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card#english) | **Deutsch**
 
-Home-Assistant-Karte (`custom:heizungsanlage-card`), die eine Gas- oder Ölheizung als animiertes Anlagenschema darstellt: Kessel, Warmwasserspeicher, Pumpen, Heizkörper, Gas- und Wasserzähler und Enthärtungsanlage, mit Live-Werten und Verläufen. Die Standardwerte passen zu einer Viessmann-Anlage mit der ViCare-Integration (Vitocrossal 300 & Vitocell 100-V); alles lässt sich im grafischen Editor anpassen.
+Home-Assistant-Karte (`custom:heizungsanlage-card`), die eine Gas- oder Ölheizung als animiertes Anlagenschema mit Live-Werten und Verläufen darstellt. Zu sehen sind Kessel, Warmwasserspeicher, Pumpen, Heizkörper, Gas- und Wasserzähler und Enthärtungsanlage. Die Standardwerte passen zu einer Viessmann-Anlage mit der ViCare-Integration (Vitocrossal 300 & Vitocell 100-V). Alles lässt sich im grafischen Editor anpassen.
 
 <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-boiler-room-scheme-card/main/screenshots/boiler-heating-350-closed-light.png?v=2" width="350" alt="Heizbetrieb, 350 px, Details geschlossen"> <img src="https://raw.githubusercontent.com/BeGiBue/home-assistant-boiler-room-scheme-card/main/screenshots/boiler-heating-350-diagrams-light.png?v=2" width="350" alt="Heizbetrieb, 350 px, Diagramme geöffnet">
 
@@ -60,20 +60,20 @@ Home-Assistant-Karte (`custom:heizungsanlage-card`), die eine Gas- oder Ölheizu
 ### Funktionen
 
 - Animierte Leitungen und drehende Pumpen, solange Pumpe oder Durchfluss aktiv sind
-- Brennerflamme nach Modulation, mit 24-h-Diagramm für Modulation und Kesseltemperatur
-- Warmwasserspeicher: Die Füllanzeige im Speicherfenster zeigt die Speichertemperatur, keinen Wasserstand; dazu ein 24-h-Temperaturverlauf mit Soll- und Grenzlinien
-- Gas und Wasser aus dem Energie-Dashboard; Einheiten werden umgerechnet (m³, l/h)
+- Brennerflamme nach Modulation mit 24-h-Diagramm für Modulation und Kesseltemperatur
+- Warmwasserspeicher: Die Füllanzeige im Speicherfenster zeigt die Speichertemperatur und keinen Wasserstand. Ein 24-h-Temperaturverlauf zeigt Soll- und Grenzlinien
+- Gas und Wasser aus dem Energie-Dashboard. Einheiten werden umgerechnet (m³, l/h)
 - Enthärtungsanlage: letzte Regeneration, Salzstand und geschätzte Rest-Regenerationen, z. B. aus [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor)
-- Kompakte Ansicht für Handy und kleine Hochformat-Displays; Tippen auf einen Wert öffnet den Entitätsdialog
+- Kompakte Ansicht für Handy und kleine Hochformat-Displays. Tippen auf einen Wert öffnet den Entitätsdialog
 
-Die Karte erscheint auf Deutsch, wenn Home Assistant auf Deutsch eingestellt ist, sonst auf Englisch.
+Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Sonst erscheint sie auf Englisch.
 
 ### Voraussetzungen
 
-- Eine eingerichtete Geräteintegration mit passenden Entitäten; die Karte liefert keine ViCare-, Zähler- oder Enthärtungsintegration mit.
+- Eine eingerichtete Geräteintegration mit passenden Entitäten. Die Karte liefert keine ViCare-, Zähler- oder Enthärtungsintegration mit.
 - Für automatische Gas- und Wasserwerte passende Quellen im Energie-Dashboard oder konfigurierte Zählerentitäten.
 - Für die 24-h-Verläufe müssen die Entitäten im Verlauf aufgezeichnet werden.
-- Die Karte zeigt nur Zustände an und öffnet den Entitätsdialog; sie ruft selbst keine Heizungsdienste auf und ersetzt keine Anlagenüberwachung.
+- Die Karte zeigt nur Zustände an und öffnet den Entitätsdialog. Sie ruft selbst keine Heizungsdienste auf und ersetzt keine Anlagenüberwachung.
 
 ### Welche Entität schaltet was?
 
@@ -88,4 +88,4 @@ Die Karte erscheint auf Deutsch, wenn Home Assistant auf Deutsch eingestellt ist
 | Kaltwasserleitungen, Tropfen am Hahn | `water_flow` > 0 |
 | Füllung im Speicherfenster (zeigt Temperatur, keinen Wasserstand) | `tank_temp`, skaliert zwischen den Grenzen aus `tank_range` (Standard 20–65 °C) |
 
-Unabhängiges Community-Projekt, ohne Verbindung zu Viessmann oder Home Assistant. Marken und Produktnamen gehören ihren jeweiligen Rechteinhabern. Lizenz: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card/blob/main/LICENSE).
+Unabhängiges Community-Projekt ohne Verbindung zu Viessmann oder Home Assistant. Marken und Produktnamen gehören ihren jeweiligen Rechteinhabern. Lizenz: [AGPL-3.0-only](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card/blob/main/LICENSE).
