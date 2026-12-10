@@ -32,6 +32,16 @@ The card uses German when Home Assistant is set to German and English otherwise.
 - The entities must be recorded in history for the 24-hour charts.
 - The card only displays states and opens the entity dialog. It does not call heating services itself and does not replace system monitoring.
 
+### Installation
+
+1. Open the card in the Marketplace and install it:
+
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-boiler-room-scheme-card&category=plugin)
+
+   Without the button: go to Settings → Marketplace and search for "Boiler Room Scheme Card". Before Home Assistant 2026.11 the same button opens HACS.
+2. Reload the browser. The Marketplace adds the dashboard resource itself. If you manage resources in YAML, add the line shown in the install dialog.
+3. Edit the dashboard, select "Add card" and choose "Boiler Room Scheme Card".
+
 ### Which entity drives what?
 
 | Animation / display | Trigger |
@@ -74,6 +84,16 @@ Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Son
 - Für automatische Gas- und Wasserwerte passende Quellen im Energie-Dashboard oder konfigurierte Zählerentitäten.
 - Für die 24-h-Verläufe müssen die Entitäten im Verlauf aufgezeichnet werden.
 - Die Karte zeigt nur Zustände an und öffnet den Entitätsdialog. Sie ruft selbst keine Heizungsdienste auf und ersetzt keine Anlagenüberwachung.
+
+### Installation
+
+1. Karte im Marketplace öffnen und installieren:
+
+   [![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeGiBue&repository=home-assistant-boiler-room-scheme-card&category=plugin)
+
+   Ohne Button: Einstellungen → Marketplace, nach „Boiler Room Scheme Card“ suchen. Vor Home Assistant 2026.11 führt derselbe Button zu HACS.
+2. Browser neu laden. Die Dashboard-Ressource trägt der Marketplace selbst ein. Wer Ressourcen in YAML pflegt, ergänzt die Zeile aus dem Installationsdialog.
+3. Dashboard bearbeiten, „Karte hinzufügen“ und „Boiler Room Scheme Card“ wählen.
 
 ### Welche Entität schaltet was?
 
