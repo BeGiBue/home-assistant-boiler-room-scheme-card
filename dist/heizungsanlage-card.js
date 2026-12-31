@@ -8,7 +8,7 @@
  *   card:      type: custom:heizungsanlage-card   (Einstellungen über den visuellen Editor)
  */
 
-const CARD_VERSION = '2.2.1';
+const CARD_VERSION = '2.3.0';
 
 // Maskiert dynamische Texte und Werte in doppelt zitierten HTML-/SVG-Attributen.
 const esc = (value) => String(value)
@@ -116,6 +116,8 @@ const CARD_I18N = {
     "on": "On",
     "off": "Off",
     "now": "now",
+    "no_history": "No history data",
+    "no_usable_history": "No usable history data",
     "description": "System diagram for a gas or oil heating system with hot water tank, pumps and water meter"
   },
   "de": {
@@ -160,6 +162,8 @@ const CARD_I18N = {
     "on": "An",
     "off": "Aus",
     "now": "jetzt",
+    "no_history": "Keine Verlaufsdaten",
+    "no_usable_history": "Keine verwertbaren Verlaufsdaten",
     "description": "Anlagenschema für Gas-/Ölheizung mit Warmwasserspeicher, Pumpen und Wasserzähler"
   }
 };
@@ -219,6 +223,7 @@ const DEFAULTS = {
   title: 'Heizungsanlage',
   subtitle: 'Viessmann Vitocrossal 300 & Vitocell 100-V',
   tank_range: [20, 65], // Temperaturbereich für die Füllanzeige des Speichers
+  show_softener: true, // Enthärtungsanlage im Schema, in den Boxen und in den Details zeigen
   limit_offset: 5, // graue Grenzlinien: Mindest-Soll minus 5 K, Maximal-Soll plus 5 K
   entities: {
     // Kopfzeile
@@ -293,6 +298,8 @@ class HeizungsanlageCard extends HTMLElement {
           if (this._hass) this.hass = this._hass;
         }
       }
+      // Wieder eingeblendet: Solange die Karte unsichtbar war, ließen sich Textbreiten nicht messen
+      if (this._built) this._alignUnits();
     });
     this._ro.observe(this);
   }
@@ -311,7 +318,14 @@ class HeizungsanlageCard extends HTMLElement {
     return !!this._narrow;
   }
 
+  // Home Assistant meldet jede Änderung im ganzen Haus. Neu zeichnen nur, wenn eine Entität dieser Karte betroffen ist
+  _changed(old, hass) {
+    if (!old || old.formatEntityState !== hass.formatEntityState || old.locale !== hass.locale) return true;
+    return [...Object.values(this._config.entities), this._ids.gas, this._ids.water].some((id) => id && old.states[id] !== hass.states[id]);
+  }
+
   set hass(hass) {
+    const old = this._hass;
     this._hass = hass;
     if (!this._config) return;
     const lang = cardLang(hass);
@@ -319,8 +333,8 @@ class HeizungsanlageCard extends HTMLElement {
     if (!this._built) {
       this._builtLang = lang;
       this._build();
-    }
-    this._update();
+      this._update();
+    } else if (this._changed(old, hass)) this._update();
     if (Date.now() - this._histAt > 5 * 60 * 1000) this._loadHistory();
     if (!this._energyLoading && Date.now() - this._energyAt > 5 * 60 * 1000) this._loadEnergy();
   }
@@ -499,8 +513,9 @@ class HeizungsanlageCard extends HTMLElement {
     if (E.water_flow) waterRows.push({ label: T.flow, id: 'v-water-flow', ent: E.water_flow });
     const waterBox = infoBox(20, 912, 205, T.water_meter, waterRows, '', 'right'); // Messwerte rechtsbündig
 
-    // Tafel der Enthärtungsanlage (immer sichtbar, Werte nur wenn Entitäten eingetragen sind)
-    const softBox = infoBox(360, 912, 290, T.softener, [
+    // Tafel der Enthärtungsanlage (abschaltbar, Werte nur wenn Entitäten eingetragen sind)
+    const softener = cfg.show_softener !== false;
+    const softBox = !softener ? '' : infoBox(360, 912, 290, T.softener, [
       { label: T.regeneration, id: 'v-soft-regen', ent: E.softener_regeneration || '', plain: true }, // Datum, keine Einheit
       { label: T.salt, id: 'v-soft-salt', ent: E.softener_salt || '' },
       { label: T.remaining, id: 'v-soft-left', ent: E.softener_remaining || '' },
@@ -536,7 +551,7 @@ class HeizungsanlageCard extends HTMLElement {
         .join('');
 
     return `
-<svg class="wide${cfg.fit_screen !== false ? ' fit' : ''}" style="--fit-offset:${Number.isFinite(Number(cfg.screen_offset)) ? Number(cfg.screen_offset) : 32}px" viewBox="0 0 1400 1150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Heizungsanlage">
+<svg class="wide${cfg.fit_screen !== false ? ' fit' : ''}" style="--fit-offset:${Number.isFinite(Number(cfg.screen_offset)) ? Number(cfg.screen_offset) : 32}px" viewBox="0 0 1400 1150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(cfg.title === DEFAULTS.title ? T.title : cfg.title)}">
   ${this._defs()}
 
   <!-- Kopf -->
@@ -557,7 +572,7 @@ class HeizungsanlageCard extends HTMLElement {
   ${line('chg-r', 'M858,600 H486', 'orange')}
   ${line('circ-f', 'M990,500 H1262', 'red')}
   ${line('circ-r', 'M1264,565 H1234 V600 H992', 'orange')}
-  ${line('cold-in', 'M144,860 H276', 'blue')}
+  ${line('cold-in', softener ? 'M144,860 H276' : 'M144,860 H330', 'blue')}
   ${line('cold', 'M330,860 H1284 V578', 'blue')}
   ${line('cold-b', 'M411,860 V666', 'blue')}
   ${line('cold-t', 'M923,860 V666', 'blue')}
@@ -620,7 +635,7 @@ class HeizungsanlageCard extends HTMLElement {
   <!-- ================= Wasserzähler & Enthärtung ================= -->
   ${waterBox}
   <g class="clk" data-entity="${esc(E.water_flow || '')}">${imgTag('wm', 22, 817, 120)}</g>
-  <g class="clk" data-entity="${esc(E.softener_regeneration || '')}">${imgTag('soft', 278, 789, 50.4)}</g>
+  ${softener ? `<g class="clk" data-entity="${esc(E.softener_regeneration || '')}">${imgTag('soft', 278, 789, 50.4)}</g>` : ''}
   ${softBox}
 
   <!-- ================= Kaltwasser-Temperatur ================= -->
@@ -651,7 +666,8 @@ class HeizungsanlageCard extends HTMLElement {
     const T = cardText(this._hass);
     const E = this._config.entities;
     const cfg = this._config;
-    const open = this._open || null;
+    const softener = cfg.show_softener !== false;
+    const open = this._open === 'softener' && !softener ? null : this._open || null;
 
     const imgH = (key, w) => (w * IMG[key].h) / IMG[key].w;
     const pump = (id, x, y, s, ent) =>
@@ -716,7 +732,7 @@ class HeizungsanlageCard extends HTMLElement {
     const sw = +((sh * IMG.soft.w) / IMG.soft.h).toFixed(1);
     const sx = 422 - sw / 2;
     const sy = 574 - sh;
-    s += `<g class="clk" data-topic="softener">${imgTag('soft', sx.toFixed(2), sy.toFixed(2), sw)}</g>`;
+    if (softener) s += `<g class="clk" data-topic="softener">${imgTag('soft', sx.toFixed(2), sy.toFixed(2), sw)}</g>`;
     s += `<g class="clk" data-topic="water">${imgTag('wm', 496, 501, 96)}</g>`;
     s += valChip(455, 142, 110, T.supply, 'v-supply', E.supply_temp);
     s += valChip(118, 384, 110, T.boiler, 'v-boiler', E.boiler_temp, '#e53935');
@@ -729,7 +745,7 @@ class HeizungsanlageCard extends HTMLElement {
     // Zeile 1: Diagramme, Status, Einstellungen · Zeile 2: Brenner, Gas, Wasser, Enthärtung (je Zeile gleich breit)
     const topicRows = [
       [['diagrams', T.diagrams], ['status', T.status], ['settings', T.settings]],
-      [['burner', T.burner], ['gas', T.gas], ['water', T.water], ['softener', T.softener_short]],
+      [['burner', T.burner], ['gas', T.gas], ['water', T.water], ...(softener ? [['softener', T.softener_short]] : [])],
     ];
     const topics = {};
     topicRows.forEach((row, r) => {
@@ -811,7 +827,7 @@ class HeizungsanlageCard extends HTMLElement {
     const H = open ? py + ph + 20 : by + 126;
 
     return `
-<svg class="narrow" viewBox="0 0 600 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Heizungsanlage">
+<svg class="narrow" viewBox="0 0 600 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(cfg.title === DEFAULTS.title ? T.title : cfg.title)}">
   ${this._defs()}
   <g transform="translate(14,6) scale(.8)">
     <rect class="chipbg" x="-10" y="4" width="70" height="70" rx="20"/>
@@ -954,10 +970,12 @@ class HeizungsanlageCard extends HTMLElement {
       }
       const p = this._prefs || {};
       const gasSrc = (p.energy_sources || []).find((x) => x.type === 'gas');
-      const waterSrc = (p.device_consumption_water || [])[0];
+      // Wasserzähler steht unter den Quellen; einzelne Wasserverbraucher sind nur der Ersatz
+      const waterSrc = (p.energy_sources || []).find((x) => x.type === 'water');
+      const waterDevice = (p.device_consumption_water || [])[0];
       this._ids.gas = E.gas_total || (gasSrc && gasSrc.stat_energy_from) || null;
       this._ids.water =
-        E.water_total || (waterSrc && waterSrc.stat_consumption) || 'sensor.wasserzahler_total';
+        E.water_total || (waterSrc && waterSrc.stat_energy_from) || (waterDevice && waterDevice.stat_consumption) || 'sensor.wasserzahler_total';
 
       const start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -1037,7 +1055,8 @@ class HeizungsanlageCard extends HTMLElement {
     // Wasserzähler: Stand in m³ mit 2 Nachkommastellen, Durchfluss in l/h (Sensorwerte werden umgerechnet)
     const waterTotal = waterId ? this._convertTo(waterId, 'm³') : null;
     setT('v-water-total', waterId ? (waterTotal != null ? this._fmtVal(waterTotal, 'm³', 2, 2) : this._fmt(waterId, 0)) : '–');
-    setT('v-water-today', E.water_today ? this._fmt(E.water_today, 0) : this._fmtVal(this._energy.waterToday, this._unitOf(waterId), 0));
+    const waterUnit = this._unitOf(waterId);
+    setT('v-water-today', E.water_today ? this._fmt(E.water_today, 0) : this._fmtVal(this._energy.waterToday, waterUnit, waterUnit === 'm³' ? 2 : 0));
     const waterFlow = E.water_flow ? this._convertTo(E.water_flow, 'l/h') : null;
     setT('v-water-flow', E.water_flow ? (waterFlow != null ? this._fmtVal(waterFlow, 'l/h', 1, 0) : this._fmt(E.water_flow, 1)) : '–');
     setT('v-cold', this._fmt(E.water_temp, 1, 1));
@@ -1224,7 +1243,7 @@ class HeizungsanlageCard extends HTMLElement {
     const mod = this._hists[E.burner_modulation] || [];
     const bt = this._hists[E.boiler_temp] || [];
     if (mod.length < 2 && bt.length < 2) {
-      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle" style="font-size:15px">Keine Verlaufsdaten</text>`;
+      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle" style="font-size:15px">${cardText(this._hass).no_history}</text>`;
       return;
     }
     const now = Date.now();
@@ -1241,7 +1260,7 @@ class HeizungsanlageCard extends HTMLElement {
       axis = { mn, mx, color: '#e53935' };
     }
     if (!Number.isFinite(axis.mx - axis.mn) || axis.mx <= axis.mn) {
-      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle">Keine verwertbaren Verlaufsdaten</text>`;
+      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle">${cardText(this._hass).no_usable_history}</text>`;
       return;
     }
     const sya = (v) => Y1 - ((v - axis.mn) / (axis.mx - axis.mn)) * (Y1 - Y0);
@@ -1274,7 +1293,7 @@ class HeizungsanlageCard extends HTMLElement {
     const E = this._config.entities;
     const pts = this._hists[E.tank_temp] || [];
     if (pts.length < 2) {
-      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle" style="font-size:16px">Keine Verlaufsdaten</text>`;
+      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle" style="font-size:16px">${cardText(this._hass).no_history}</text>`;
       return;
     }
     const now = Date.now();
@@ -1297,7 +1316,7 @@ class HeizungsanlageCard extends HTMLElement {
       else mn = mx - 10;
     }
     if (!Number.isFinite(mx - mn) || mx <= mn) {
-      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle">Keine verwertbaren Verlaufsdaten</text>`;
+      g.innerHTML = `<text class="s" x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2}" text-anchor="middle">${cardText(this._hass).no_usable_history}</text>`;
       return;
     }
     const sx = (t) => X0 + ((Math.max(t, t0) - t0) / (now - t0)) * (X1 - X0);
@@ -1396,6 +1415,7 @@ const EDITOR_I18N = {
       e_water_today: 'Wasser heute',
       e_water_flow: 'Durchfluss',
       e_water_temp: 'Kaltwassertemperatur',
+      show_softener: 'Enthärtungsanlage anzeigen',
       e_softener_regeneration: 'Letzte Regeneration',
       e_softener_salt: 'Salz (%)',
       e_softener_remaining: 'Restbestand (Regenerationen)',
@@ -1464,6 +1484,7 @@ const EDITOR_I18N = {
       e_water_today: 'Water today',
       e_water_flow: 'Flow rate',
       e_water_temp: 'Cold water temperature',
+      show_softener: 'Show water softener',
       e_softener_regeneration: 'Last regeneration',
       e_softener_salt: 'Salt (%)',
       e_softener_remaining: 'Remaining stock (regenerations)',
@@ -1481,14 +1502,14 @@ const EDITOR_I18N = {
       e_water_total: 'Leave empty = automatic from the Energy dashboard',
       e_water_today: 'Leave empty = daily usage from the Energy dashboard',
       e_softener_regeneration: 'Timestamp sensor; only the date is shown. Optional – without an entity the panel shows "–"',
-      e_softener_remaining: 'Optional – shows "Noch ca. N Regenerationen", e.g. "Remaining regenerations" of the water softener integration',
+      e_softener_remaining: 'Optional – shows "Approx. left: N regenerations", e.g. "Remaining regenerations" of the water softener integration',
       e_softener_salt: 'Optional – without an entity the panel shows "–"',
     },
   },
 };
 
 // Einfache Optionen, die im Editor 1:1 übernommen werden (fehlend = Standardwert)
-const EDITOR_OPTIONS = ['fit_screen', 'screen_offset', 'title', 'subtitle', 'limit_offset'];
+const EDITOR_OPTIONS = ['show_softener', 'fit_screen', 'screen_offset', 'title', 'subtitle', 'limit_offset'];
 
 class HeizungsanlageCardEditor extends HTMLElement {
   setConfig(config) {
@@ -1615,7 +1636,7 @@ class HeizungsanlageCardEditor extends HTMLElement {
       {
         type: 'expandable',
         title: t.sections.softener,
-        schema: [ent('softener_regeneration'), ent('softener_salt'), ent('softener_remaining')],
+        schema: [{ name: 'show_softener', selector: { boolean: {} } }, ent('softener_regeneration'), ent('softener_salt'), ent('softener_remaining')],
       },
     ];
   }
@@ -1628,6 +1649,8 @@ class HeizungsanlageCardEditor extends HTMLElement {
     EDITOR_OPTIONS.forEach((k) => {
       data[k] = cfg[k] !== undefined ? cfg[k] : DEFAULTS[k];
     });
+    // Der Standardtitel folgt der Sprache, auch im Editor
+    if (data.title === DEFAULTS.title) data.title = cardText(this._hass).title;
     Object.keys(DEFAULTS.entities).forEach((k) => {
       data['e_' + k] = ents[k] || '';
     });
@@ -1642,6 +1665,7 @@ class HeizungsanlageCardEditor extends HTMLElement {
       else cfg[key] = val;
     };
     ['layout', ...EDITOR_OPTIONS].forEach((k) => setOrDrop(k, d[k], DEFAULTS[k]));
+    if (cfg.title === cardText(this._hass).title) delete cfg.title;
     const lo = Number(d.tank_range_min);
     const hi = Number(d.tank_range_max);
     if (isNaN(lo) || isNaN(hi) || (lo === DEFAULTS.tank_range[0] && hi === DEFAULTS.tank_range[1])) delete cfg.tank_range;
