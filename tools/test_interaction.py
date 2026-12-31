@@ -161,7 +161,7 @@ async () => {
     };
     const both = {energy_sources: [{type: 'grid'}, {type: 'water', stat_energy_from: 'sensor.main_water'}], device_consumption_water: [{stat_consumption: 'sensor.shower'}]};
     {
-      const {c} = create('wide'), hass = (total) => ({states: {...states(), 'sensor.main_water': st(total, 'm³')}, language: 'de', callWS: async (m) =>
+      const {c} = create('wide'), base = states(), hass = (total) => ({states: {...base, 'sensor.main_water': st(total, 'm³')}, language: 'de', callWS: async (m) =>
         (m.type === 'energy/get_prefs' ? both : m.type === 'recorder/statistics_during_period' ? {'sensor.main_water': [{change: 0.1}, {change: 0.08}]} : m.type === 'recorder/get_statistics_metadata' ? [{display_unit_of_measurement: 'm³'}] : {})});
       c.hass = hass('100');
       await new Promise((r) => setTimeout(r, 30));
