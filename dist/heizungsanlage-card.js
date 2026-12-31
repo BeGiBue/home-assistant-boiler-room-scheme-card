@@ -298,6 +298,8 @@ class HeizungsanlageCard extends HTMLElement {
           if (this._hass) this.hass = this._hass;
         }
       }
+      // Wieder eingeblendet: Solange die Karte unsichtbar war, ließen sich Textbreiten nicht messen
+      if (this._built) this._alignUnits();
     });
     this._ro.observe(this);
   }
@@ -1053,7 +1055,8 @@ class HeizungsanlageCard extends HTMLElement {
     // Wasserzähler: Stand in m³ mit 2 Nachkommastellen, Durchfluss in l/h (Sensorwerte werden umgerechnet)
     const waterTotal = waterId ? this._convertTo(waterId, 'm³') : null;
     setT('v-water-total', waterId ? (waterTotal != null ? this._fmtVal(waterTotal, 'm³', 2, 2) : this._fmt(waterId, 0)) : '–');
-    setT('v-water-today', E.water_today ? this._fmt(E.water_today, 0) : this._fmtVal(this._energy.waterToday, this._unitOf(waterId), 0));
+    const waterUnit = this._unitOf(waterId);
+    setT('v-water-today', E.water_today ? this._fmt(E.water_today, 0) : this._fmtVal(this._energy.waterToday, waterUnit, waterUnit === 'm³' ? 2 : 0));
     const waterFlow = E.water_flow ? this._convertTo(E.water_flow, 'l/h') : null;
     setT('v-water-flow', E.water_flow ? (waterFlow != null ? this._fmtVal(waterFlow, 'l/h', 1, 0) : this._fmt(E.water_flow, 1)) : '–');
     setT('v-cold', this._fmt(E.water_temp, 1, 1));
@@ -1646,6 +1649,8 @@ class HeizungsanlageCardEditor extends HTMLElement {
     EDITOR_OPTIONS.forEach((k) => {
       data[k] = cfg[k] !== undefined ? cfg[k] : DEFAULTS[k];
     });
+    // Der Standardtitel folgt der Sprache, auch im Editor
+    if (data.title === DEFAULTS.title) data.title = cardText(this._hass).title;
     Object.keys(DEFAULTS.entities).forEach((k) => {
       data['e_' + k] = ents[k] || '';
     });
@@ -1660,6 +1665,7 @@ class HeizungsanlageCardEditor extends HTMLElement {
       else cfg[key] = val;
     };
     ['layout', ...EDITOR_OPTIONS].forEach((k) => setOrDrop(k, d[k], DEFAULTS[k]));
+    if (cfg.title === cardText(this._hass).title) delete cfg.title;
     const lo = Number(d.tank_range_min);
     const hi = Number(d.tank_range_max);
     if (isNaN(lo) || isNaN(hi) || (lo === DEFAULTS.tank_range[0] && hi === DEFAULTS.tank_range[1])) delete cfg.tank_range;

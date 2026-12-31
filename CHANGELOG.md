@@ -4,6 +4,8 @@
 
 - New: the water softener can be hidden (editor, section "Water softener"). Device, box, button and the gap in the cold water pipe disappear. / Neu: Die Enthärtungsanlage lässt sich ausblenden (Editor, Abschnitt „Enthärtungsanlage“). Gerät, Kasten, Schaltfläche und die Lücke in der Kaltwasserleitung entfallen.
 - Fixed: the water meter now comes from the water sources of the Energy dashboard. Previously the card only looked at individual water devices. / Behoben: Der Wasserzähler kommt jetzt aus den Wasserquellen des Energie-Dashboards. Vorher beachtete die Karte nur einzelne Wasserverbraucher.
+  If the card now shows a different meter than you want, select yours in the editor under "Gas & water" → "Water meter reading". / Zeigt die Karte danach einen anderen Zähler als gewünscht, wähle ihn im Editor unter „Gas & Wasser“ → „Wasserzähler Stand“ aus.
+- Fixed: today's water usage in m³ is shown with two decimals instead of being rounded to whole cubic metres. / Behoben: Der Wasserverbrauch von heute erscheint in m³ mit zwei Nachkommastellen, statt auf ganze Kubikmeter gerundet zu werden.
 - Fixed: some texts appeared in German although Home Assistant was not set to German. / Behoben: Einige Texte erschienen auf Deutsch, obwohl Home Assistant nicht auf Deutsch eingestellt war.
 - Less load on wall displays and phones: the card only redraws when one of its own values changes. / Weniger Last auf Wanddisplays und Handys: Die Karte zeichnet nur noch neu, wenn sich einer ihrer Werte ändert.
 

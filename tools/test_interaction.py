@@ -114,6 +114,26 @@ async () => {
     c.remove();
   }
 
+  // Editor: Schalter und Standardtitel (Platzhalter für <ha-form>, falls noch nicht vorhanden)
+  {
+    if (!customElements.get('ha-form')) customElements.define('ha-form', class extends HTMLElement {});
+    const ed = customElements.get('heizungsanlage-card').getConfigElement();
+    let saved = null;
+    ed.addEventListener('config-changed', (e) => { saved = e.detail.config; });
+    ed.hass = {language: 'en', states: {}};
+    ed.setConfig({type: 'custom:heizungsanlage-card'});
+    document.body.appendChild(ed);
+    await new Promise((r) => setTimeout(r, 20));
+    const form = ed._form, change = (v) => form.dispatchEvent(new CustomEvent('value-changed', {detail: {value: {...form.data, ...v}}}));
+    check('Editor: Schalter für die Enthärtung vorhanden und an', form.schema.some((s) => s.schema.some((f) => f.name === 'show_softener')) && form.data.show_softener === true);
+    check('Editor: Standardtitel auf Englisch', form.data.title === 'Heating system');
+    change({show_softener: false});
+    check('Editor: Ausblenden wird gespeichert, der Standardtitel nicht', saved.show_softener === false && !('title' in saved));
+    change({show_softener: true, title: 'Cellar'});
+    check('Editor: Einblenden entfernt die Einstellung, eigener Titel bleibt', !('show_softener' in saved) && saved.title === 'Cellar');
+    ed.remove();
+  }
+
   // Nur zeichnen, wenn eine Entität der Karte betroffen ist
   {
     const {c, set} = create('wide');
@@ -140,6 +160,25 @@ async () => {
       return out;
     };
     const both = {energy_sources: [{type: 'grid'}, {type: 'water', stat_energy_from: 'sensor.main_water'}], device_consumption_water: [{stat_consumption: 'sensor.shower'}]};
+    {
+      const {c} = create('wide'), hass = (total) => ({states: {...states(), 'sensor.main_water': st(total, 'm³')}, language: 'de', callWS: async (m) =>
+        (m.type === 'energy/get_prefs' ? both : m.type === 'recorder/statistics_during_period' ? {'sensor.main_water': [{change: 0.1}, {change: 0.08}]} : m.type === 'recorder/get_statistics_metadata' ? [{display_unit_of_measurement: 'm³'}] : {})});
+      c.hass = hass('100');
+      await new Promise((r) => setTimeout(r, 30));
+      const val = (id) => c.shadowRoot.getElementById(id).textContent;
+      check('Wasser heute in m³ mit Nachkommastellen', val('v-water-today') === '0,18');
+      c.hass = hass('101.5');
+      check('Neuer Zählerstand aus dem Energie-Dashboard erscheint sofort', val('v-water-total') === '101,50');
+      // Ausgeblendet kommen weiter Werte an; danach müssen die Einheiten wieder in ihren Kästen stehen
+      const units = () => ['v-water-total', 'v-water-today', 'v-boiler'].map((id) => { const u = c.shadowRoot.getElementById(id + '-u'), n = c.shadowRoot.getElementById(id); return parseFloat(u.getAttribute('x')) + u.getComputedTextLength() <= parseFloat(n.dataset.r) + 1; });
+      const parent = c.parentNode;
+      c.remove();
+      c.hass = hass('102.5');
+      parent.appendChild(c);
+      await new Promise((r) => setTimeout(r, 100));
+      check('Nach dem Wiedereinblenden stehen die Einheiten in ihren Kästen', units().every(Boolean) && val('v-water-total') === '102,50');
+      c.remove();
+    }
     const r = await load(both);
     check('Wasserquelle aus dem Energie-Dashboard', r.id === 'sensor.main_water');
     check('Ohne Wasserquelle zählt der Einzelverbraucher', (await load({device_consumption_water: [{stat_consumption: 'sensor.shower'}]})).id === 'sensor.shower');
