@@ -100,6 +100,52 @@ async () => {
     check('kompakt: Zähler im Schema per Tastatur, Fokus bleibt auf dem Zähler', c._open === 'water' && root.activeElement === root.querySelector(':not(.btn)[data-topic="water"]'));
     c.remove();
   }
+  // Enthärtungsanlage ausblenden
+  for (const layout of ['wide', 'compact']) {
+    const on = create(layout).c.shadowRoot, shown = /Enthärtung/.test(on.textContent), images = on.querySelectorAll('image').length;
+    const {c} = create(layout, {show_softener: false}), root = c.shadowRoot;
+    check(`${layout}: Enthärtung samt Bild und Kasten ausblendbar`, shown && !/Enthärtung/.test(root.textContent) && root.querySelectorAll('image').length === images - 1 && !root.querySelector('[data-topic="softener"]'));
+    const box = (id) => root.querySelector(`#ln-${id} .pipe`).getBBox(), a = box('cold-in'), b = box('cold');
+    check(`${layout}: Kaltwasserleitung ohne Lücke`, layout === 'compact' || Math.abs(a.x + a.width - b.x) < 1);
+    if (layout === 'compact') {
+      c._open = 'softener'; c._built = false; c.hass = c._hass;
+      check('kompakt: ausgeblendetes Thema bleibt geschlossen', !root.getElementById('v-soft-salt') && root.querySelectorAll('.btn').length === 6);
+    }
+    c.remove();
+  }
+
+  // Nur zeichnen, wenn eine Entität der Karte betroffen ist
+  {
+    const {c, set} = create('wide');
+    let draws = 0;
+    const update = c._update;
+    c._update = function () { draws += 1; return update.call(this); };
+    const s = states();
+    c._hass.states = s;
+    for (let i = 0; i < 20; i++) set({...s, 'sensor.fremd': st(String(i))});
+    check('Fremde Zustandsänderungen lösen kein Neuzeichnen aus', draws === 0);
+    set({...s, 'sensor.vicare_supply_temperature': st('33', '°C')});
+    check('Eigene Zustandsänderung zeichnet genau einmal', draws === 1 && /33/.test(c.shadowRoot.getElementById('v-supply').textContent));
+    c.remove();
+  }
+
+  // Energie-Dashboard: der Wasserzähler unter den Quellen gilt, nicht der erste Einzelverbraucher
+  {
+    const load = async (prefs, entities = {}) => {
+      const {c} = create('wide', {entities});
+      c.hass = {states: states(), language: 'en', callWS: async (m) => (m.type === 'energy/get_prefs' ? prefs : {})};
+      await new Promise((r) => setTimeout(r, 30));
+      const out = {id: c._ids.water, text: c.shadowRoot.textContent, label: c.shadowRoot.querySelector('svg').getAttribute('aria-label')};
+      c.remove();
+      return out;
+    };
+    const both = {energy_sources: [{type: 'grid'}, {type: 'water', stat_energy_from: 'sensor.main_water'}], device_consumption_water: [{stat_consumption: 'sensor.shower'}]};
+    const r = await load(both);
+    check('Wasserquelle aus dem Energie-Dashboard', r.id === 'sensor.main_water');
+    check('Ohne Wasserquelle zählt der Einzelverbraucher', (await load({device_consumption_water: [{stat_consumption: 'sensor.shower'}]})).id === 'sensor.shower');
+    check('Eigene Entität hat Vorrang', (await load(both, {water_total: 'sensor.own'})).id === 'sensor.own');
+    check('Englisch ohne deutsche Texte', /No history data/.test(r.text) && !/Keine|Verlaufs/.test(r.text) && r.label === 'Heating system');
+  }
   return results;
 }
 """

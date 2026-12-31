@@ -20,7 +20,7 @@ Home Assistant card (`custom:heizungsanlage-card`) that shows a gas or oil heati
 - Burner flame sized by modulation with a 24-hour chart of modulation and boiler temperature
 - Hot water tank: the fill level in the tank window shows the tank temperature, not a water level. A 24-hour temperature history shows setpoint and limits
 - Gas and water from the Energy dashboard. Units are converted (m³, l/h)
-- Water softener: last regeneration, salt level and estimated regenerations left, e.g. from [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor)
+- Water softener: last regeneration, salt level and estimated regenerations left, e.g. from [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor). You can hide it in the editor
 - Compact view for phones and small portrait displays. Tap any value for the entity dialog
 
 The card uses German when Home Assistant is set to German and English otherwise.
@@ -73,7 +73,7 @@ Home-Assistant-Karte (`custom:heizungsanlage-card`), die eine Gas- oder Ölheizu
 - Brennerflamme nach Modulation mit 24-h-Diagramm für Modulation und Kesseltemperatur
 - Warmwasserspeicher: Die Füllanzeige im Speicherfenster zeigt die Speichertemperatur und keinen Wasserstand. Ein 24-h-Temperaturverlauf zeigt Soll- und Grenzlinien
 - Gas und Wasser aus dem Energie-Dashboard. Einheiten werden umgerechnet (m³, l/h)
-- Enthärtungsanlage: letzte Regeneration, Salzstand und geschätzte Rest-Regenerationen, z. B. aus [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor)
+- Enthärtungsanlage: letzte Regeneration, Salzstand und geschätzte Rest-Regenerationen, z. B. aus [Water Softener Refill Sensor](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor). Im Editor lässt sie sich ausblenden
 - Kompakte Ansicht für Handy und kleine Hochformat-Displays. Tippen auf einen Wert öffnet den Entitätsdialog
 
 Ist Home Assistant auf Deutsch eingestellt, erscheint die Karte auf Deutsch. Sonst erscheint sie auf Englisch.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- New: the water softener can be hidden (editor, section "Water softener"). Device, box, button and the gap in the cold water pipe disappear. / Neu: Die Enthärtungsanlage lässt sich ausblenden (Editor, Abschnitt „Enthärtungsanlage“). Gerät, Kasten, Schaltfläche und die Lücke in der Kaltwasserleitung entfallen.
+- Fixed: the water meter now comes from the water sources of the Energy dashboard. Previously the card only looked at individual water devices. / Behoben: Der Wasserzähler kommt jetzt aus den Wasserquellen des Energie-Dashboards. Vorher beachtete die Karte nur einzelne Wasserverbraucher.
+- Fixed: some texts appeared in German although Home Assistant was not set to German. / Behoben: Einige Texte erschienen auf Deutsch, obwohl Home Assistant nicht auf Deutsch eingestellt war.
+- Less load on wall displays and phones: the card only redraws when one of its own values changes. / Weniger Last auf Wanddisplays und Handys: Die Karte zeichnet nur noch neu, wenn sich einer ihrer Werte ändert.
+
 ## 2.2.1
 
 - Maintenance: test and build tools updated, no functional changes. / Wartung: Test- und Build-Werkzeuge aktualisiert, keine Änderungen an der Funktion.

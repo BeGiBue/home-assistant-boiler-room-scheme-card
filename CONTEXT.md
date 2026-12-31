@@ -111,7 +111,7 @@ Diese Werte sind in der Karte vorgesehen, aber ohne Entität zeigt die Anzeige �
   Schema, Leitungen, Geräte, Positionen und Diagramme wurden dabei bewusst nicht verändert.
 - **Untere Leiste** in zwei Zeilen: Status (Außentemperatur, Frostschutz, Brennerstunden, Brennerstarts) und
   Einstellungen (Komfort, Normal, Reduziert, Warmwasser Soll, Verschiebung, Steigung).
-- Tafel der Enthärtungsanlage (Regeneration, Salz %) ist immer sichtbar; Schriftzug „AQMOS".
+- Tafel der Enthärtungsanlage (Regeneration, Salz %) ist sichtbar, auch ohne Entitäten; Schriftzug „AQMOS". Seit 2.3.0 lässt sich die Anlage mit `show_softener: false` ausblenden.
 - Enthärtungs-Tafel mit drei Zeilen: Regeneration (Datum ohne Uhrzeit), Salz %, Noch ca. N Regenerationen
   (`softener_remaining`). Zeitstempel werden in der Karte generell nur als Datum angezeigt. Die Kaltwasser-Box (breit)
   nutzt dieselben Schriftgrößen wie die anderen Boxen (Beschriftung 18, Wert 20).
